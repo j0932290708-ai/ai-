@@ -1,0 +1,1510 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>AI 全科智慧學習助手</title>
+<script src="api.js" defer></script>
+<script src="https://jsdelivr.net" id="MathJax-script" async></script>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+ margin:0;
+ font-family:"Microsoft JhengHei",Arial,sans-serif;
+ background:#f1f5f9;
+ color:#1e293b;
+}
+
+header{
+ background:linear-gradient(135deg,#4f46e5,#7c3aed);
+ color:white;
+ padding:28px 20px;
+ text-align:center;
+}
+
+header h1{margin:0 0 8px}
+header p{margin:0;opacity:.9}
+
+.container{
+ max-width:1200px;
+ margin:25px auto;
+ padding:0 15px;
+}
+
+.card{
+ background:white;
+ border-radius:18px;
+ padding:22px;
+ margin-bottom:20px;
+ box-shadow:0 5px 20px rgba(0,0,0,.07);
+}
+
+h2{margin-top:0}
+
+.subjects{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+ gap:12px;
+}
+
+.subject{
+ padding:18px 10px;
+ border:2px solid #e2e8f0;
+ border-radius:14px;
+ background:white;
+ cursor:pointer;
+ font-size:16px;
+}
+
+.subject:hover{border-color:#6366f1}
+
+.subject.active{
+ border-color:#4f46e5;
+ background:#eef2ff;
+ color:#4338ca;
+ font-weight:bold;
+}
+
+.icon{
+ display:block;
+ font-size:30px;
+ margin-bottom:8px;
+}
+
+textarea{
+ width:100%;
+ min-height:180px;
+ border:2px solid #e2e8f0;
+ border-radius:12px;
+ padding:15px;
+ font-size:17px;
+ resize:vertical;
+}
+
+textarea:focus{
+ outline:none;
+ border-color:#6366f1;
+}
+
+button{
+ font-family:inherit;
+ cursor:pointer;
+}
+
+.btn{
+ border:0;
+ border-radius:10px;
+ padding:11px 18px;
+ margin:5px 3px;
+ font-size:15px;
+}
+
+.primary{
+ background:#4f46e5;
+ color:white;
+}
+
+.primary:hover{background:#4338ca}
+
+.gray{
+ background:#e2e8f0;
+ color:#334155;
+}
+
+.orange{
+ background:#fff7ed;
+ color:#c2410c;
+ border:1px solid #fed7aa;
+}
+
+.green{
+ background:#dcfce7;
+ color:#166534;
+}
+
+.red{
+ background:#fee2e2;
+ color:#991b1b;
+}
+
+#preview{
+ max-width:100%;
+ max-height:400px;
+ display:none;
+ margin-top:15px;
+ border-radius:12px;
+}
+
+.result{
+ line-height:1.9;
+}
+
+.answer{
+ background:#ecfdf5;
+ border-left:5px solid #10b981;
+ padding:17px;
+ border-radius:10px;
+ margin:15px 0;
+}
+
+.formula{
+ background:#eff6ff;
+ border-left:5px solid #3b82f6;
+ padding:17px;
+ border-radius:10px;
+ margin:15px 0;
+}
+
+.step{
+ background:#f8fafc;
+ border-left:4px solid #6366f1;
+ padding:15px;
+ margin:12px 0;
+ border-radius:8px;
+}
+
+.step b{color:#4338ca}
+
+.hint{
+ background:#fffbeb;
+ border-left:5px solid #f59e0b;
+ padding:17px;
+ border-radius:10px;
+ margin:12px 0;
+}
+
+.method-grid{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+ gap:10px;
+}
+
+.method{
+ padding:15px;
+ background:white;
+ border:2px solid #e2e8f0;
+ border-radius:10px;
+ text-align:left;
+}
+
+.method.active{
+ border-color:#4f46e5;
+ background:#eef2ff;
+}
+
+.code{
+ background:#0f172a;
+ color:#e2e8f0;
+ padding:18px;
+ border-radius:10px;
+ overflow:auto;
+ white-space:pre-wrap;
+ font-family:Consolas,monospace;
+}
+
+.dictionary{
+ background:#f8fafc;
+ padding:15px;
+ border-radius:12px;
+ margin-top:12px;
+}
+
+.question{
+ padding:15px;
+ border-bottom:1px solid #e2e8f0;
+}
+
+.question:last-child{border-bottom:0}
+
+.badge{
+ display:inline-block;
+ padding:4px 9px;
+ border-radius:20px;
+ background:#eef2ff;
+ color:#4338ca;
+ font-size:13px;
+}
+
+.hidden{display:none}
+
+.small{
+ color:#64748b;
+ font-size:14px;
+}
+
+@media(max-width:600px){
+ .container{padding:0 10px}
+ .card{padding:16px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>🧠 AI 全科智慧學習助手</h1>
+<p>不只給答案，更教你「為什麼這樣做」</p>
+</header>
+
+<div class="container">
+
+<!-- 科目 -->
+<div class="card">
+<h2>📚 選擇科目</h2>
+
+<div class="subjects">
+
+<button class="subject active" onclick="chooseSubject('math',this)">
+<span class="icon">🧮</span>數學
+</button>
+
+<button class="subject" onclick="chooseSubject('chinese',this)">
+<span class="icon">📖</span>國文
+</button>
+
+<button class="subject" onclick="chooseSubject('english',this)">
+<span class="icon">🇺🇸</span>英文
+</button>
+
+<button class="subject" onclick="chooseSubject('electric',this)">
+<span class="icon">⚡</span>基本電學
+</button>
+
+<button class="subject" onclick="chooseSubject('electronics',this)">
+<span class="icon">🔌</span>電子學
+</button>
+
+<button class="subject" onclick="chooseSubject('digital',this)">
+<span class="icon">💻</span>數位邏輯
+</button>
+
+<button class="subject" onclick="chooseSubject('programming',this)">
+<span class="icon">👨‍💻</span>程式設計
+</button>
+
+<button class="subject" onclick="chooseSubject('micro',this)">
+<span class="icon">🤖</span>微處理機
+</button>
+
+</div>
+</div>
+
+
+<!-- 題目 -->
+<div class="card">
+
+<h2>📝 題目</h2>
+
+<textarea id="question"
+placeholder="把題目貼在這裡……
+
+例如：
+12V電源接6Ω電阻，求電流。
+
+或：
+x平方加2x等於3。
+
+或貼上 C / Python / 8051 程式碼。"></textarea>
+
+<div id="previewText" class="small"></div>
+
+<br>
+
+<button class="btn primary" onclick="solve()">🚀 開始解題</button>
+
+<button class="btn orange" onclick="hintStart()">
+🆘 我完全不知道怎麼做
+</button>
+
+<button class="btn gray" onclick="saveQuestion()">
+⭐ 收藏
+</button>
+
+<button class="btn green" onclick="generatePractice()">
+🔄 類似題
+</button>
+
+</div>
+
+
+<!-- 拍照 -->
+<div class="card">
+
+<h2>📷 拍照／上傳題目</h2>
+
+<input id="photo" type="file" accept="image/*" capture="environment">
+
+<img id="preview">
+
+<p class="small">
+可以拍考卷、課本、英文閱讀、電路圖、程式碼。
+</p>
+
+<button class="btn primary" onclick="readPhoto()">
+🔎 嘗試辨識
+</button>
+
+<div id="photoStatus"></div>
+
+</div>
+
+
+<!-- 電路解法 -->
+<div class="card" id="circuitBox">
+
+<h2>⚡ 電路解法</h2>
+
+<p>電路題可以自己選擇解法。</p>
+
+<div class="method-grid">
+
+<button class="method" onclick="chooseMethod(this,'node')">
+🔵 節點電壓法
+</button>
+
+<button class="method" onclick="chooseMethod(this,'mesh')">
+🟢 迴路電流法
+</button>
+
+<button class="method" onclick="chooseMethod(this,'kcl')">
+🔴 KCL
+</button>
+
+<button class="method" onclick="chooseMethod(this,'kvl')">
+🟡 KVL
+</button>
+
+<button class="method" onclick="chooseMethod(this,'thevenin')">
+🟠 戴維寧
+</button>
+
+<button class="method" onclick="chooseMethod(this,'norton')">
+🟣 諾頓
+</button>
+
+<button class="method" onclick="chooseMethod(this,'series')">
+⚪ 串並聯
+</button>
+
+<button class="method" onclick="chooseMethod(this,'auto')">
+🤖 幫我選
+</button>
+
+</div>
+
+</div>
+
+
+<!-- 結果 -->
+<div class="card">
+
+<h2>📖 解題結果</h2>
+
+<div id="result" class="result">
+<p class="small">
+目前還沒有解題結果。
+</p>
+</div>
+
+</div>
+
+
+<!-- 題庫 -->
+<div class="card">
+
+<h2>⭐ 我的題庫</h2>
+
+<div id="bank"></div>
+
+</div>
+
+
+<!-- 單字 -->
+<div class="card" id="dictionaryBox">
+
+<h2>📚 我的英文單字</h2>
+
+<input id="wordInput"
+placeholder="輸入英文單字，例如 communicate"
+style="width:100%;padding:12px;border:2px solid #e2e8f0;border-radius:10px;font-size:16px">
+
+<button class="btn primary" onclick="dictionary()">
+🔎 查單字
+</button>
+
+<div id="wordResult"></div>
+
+<div id="wordBank"></div>
+
+</div>
+
+
+<!-- 練習 -->
+<div class="card">
+
+<h2>🎯 類似題練習</h2>
+
+<div id="practice">
+<p class="small">
+按「類似題」產生練習。
+</p>
+</div>
+
+</div>
+
+</div>
+
+
+<script>
+
+let subject="math";
+let method="auto";
+let currentResult=null;
+let currentHints=[];
+let hintIndex=0;
+
+
+/* ==========================
+   科目
+========================== */
+
+function chooseSubject(s,button){
+
+ subject=s;
+
+ document.querySelectorAll(".subject")
+ .forEach(x=>x.classList.remove("active"));
+
+ button.classList.add("active");
+
+}
+
+
+/* ==========================
+   中文數學
+========================== */
+
+function convertMath(text){
+
+ return text
+ .replace(/平方/g,"²")
+ .replace(/立方/g,"³")
+ .replace(/根號/g,"√")
+ .replace(/加上/g,"+")
+ .replace(/減去/g,"-")
+ .replace(/乘以/g,"×")
+ .replace(/除以/g,"÷")
+ .replace(/等於/g,"=");
+
+}
+
+
+/* ==========================
+   解題
+========================== */
+
+function solve(){
+
+ let q=document.getElementById("question").value.trim();
+
+ if(!q){
+  alert("請先輸入題目！");
+  return;
+ }
+
+ let result;
+
+ switch(subject){
+
+  case "math":
+   result=mathSolve(q);
+   break;
+
+  case "chinese":
+   result=chineseSolve(q);
+   break;
+
+  case "english":
+   result=englishSolve(q);
+   break;
+
+  case "electric":
+   result=electricSolve(q);
+   break;
+
+  case "electronics":
+   result=electronicsSolve(q);
+   break;
+
+  case "digital":
+   result=digitalSolve(q);
+   break;
+
+  case "programming":
+   result=programmingSolve(q);
+   break;
+
+  case "micro":
+   result=microSolve(q);
+   break;
+ }
+
+ currentResult={
+  subject,
+  question:q,
+  result,
+  time:new Date().toLocaleString()
+ };
+
+ showResult(result);
+}
+
+
+/* ==========================
+   數學
+========================== */
+
+function mathSolve(q){
+
+ let converted=convertMath(q);
+
+ if(
+  q.includes("平方") ||
+  q.includes("二次") ||
+  q.includes("x²") ||
+  q.includes("x^2")
+ ){
+
+  return {
+   type:"一元二次方程式",
+   formula:"x = (-b ± √(b² - 4ac)) / 2a",
+   steps:[
+    "先把方程式整理成 ax² + bx + c = 0。",
+    "找出 a、b、c。",
+    "計算判別式 D = b² - 4ac。",
+    "套用二次方程式公式。",
+    "檢查答案。"
+   ],
+   answer:"請將完整方程式代入公式計算。",
+   extra:converted
+  };
+
+ }
+
+ if(
+  q.includes("三角") ||
+  /sin|cos|tan/i.test(q)
+ ){
+
+  return {
+   type:"三角函數",
+   formula:"sinθ = 對邊/斜邊；cosθ = 鄰邊/斜邊；tanθ = 對邊/鄰邊",
+   steps:[
+    "確認題目給的角度。",
+    "找出對邊、鄰邊、斜邊。",
+    "判斷使用 sin、cos 或 tan。",
+    "代入數值。",
+    "計算答案。"
+   ],
+   answer:"依題目的已知條件求未知量。"
+  };
+
+ }
+
+ return {
+  type:"數學題",
+  formula:"先判斷題型，再選擇對應公式。",
+  steps:[
+   "找出題目要求。",
+   "找出已知條件。",
+   "判斷是哪一個數學單元。",
+   "選擇公式。",
+   "代入數值。",
+   "檢查答案。"
+  ],
+  answer:"需要完整題目才能進行實際計算。",
+  extra:converted
+ };
+}
+
+
+/* ==========================
+   國文
+========================== */
+
+function chineseSolve(q){
+
+ if(
+  q.includes("文言") ||
+  q.includes("翻譯") ||
+  q.includes("曰") ||
+  q.includes("之") ||
+  q.includes("者")
+ ){
+
+  return {
+   type:"文言文分析",
+   formula:"逐句翻譯 → 重要字詞 → 句型 → 全文大意",
+   steps:[
+    "先找出句子的主詞與動作。",
+    "確認古今異義詞。",
+    "分析文言虛詞，例如之、其、而、以。",
+    "逐句翻成白話。",
+    "最後整理全文大意。"
+   ],
+   answer:"目前為基礎分析模式；接上 AI 後可以直接完成全文翻譯。",
+   extra:"建議同時保留原文與白話翻譯，方便複習。"
+  };
+
+ }
+
+ return {
+  type:"國文",
+  formula:"字音 → 字義 → 詞義 → 文意",
+  steps:[
+   "確認題目要求。",
+   "找出關鍵字詞。",
+   "查明字音與詞義。",
+   "分析上下文。",
+   "整理答案。"
+  ],
+  answer:"請依完整題目進行分析。"
+ };
+}
+
+
+/* ==========================
+   英文
+========================== */
+
+function englishSolve(q){
+
+ if(
+  q.length>80 ||
+  q.includes("閱讀")
+ ){
+
+  return {
+   type:"英文閱讀",
+   formula:"文章理解 → 句子翻譯 → 關鍵單字 → 文法 → 題目",
+   steps:[
+    "先找文章主旨。",
+    "逐句確認句意。",
+    "圈出不熟悉的單字。",
+    "分析重要文法。",
+    "再回頭解閱讀題。"
+   ],
+   answer:"目前可以建立閱讀分析架構；接上 AI 後可進行完整翻譯與題目解析。"
+  };
+
+ }
+
+ return {
+  type:"英文題目",
+  formula:"先判斷詞性、時態、主詞，再選答案。",
+  steps:[
+   "找主詞。",
+   "找動詞。",
+   "判斷時態。",
+   "判斷詞性。",
+   "排除不符合文法的選項。",
+   "確認答案。"
+  ],
+  answer:"請提供完整英文題目與選項。"
+ };
+}
+
+
+/* ==========================
+   基本電學
+========================== */
+
+function electricSolve(q){
+
+ let nums=q.match(/\d+(?:\.\d+)?/g);
+
+ if(
+  q.includes("電流") &&
+  nums &&
+  nums.length>=2
+ ){
+
+  let V=parseFloat(nums[0]);
+  let R=parseFloat(nums[1]);
+  let I=V/R;
+
+  return {
+   type:"歐姆定律",
+   formula:"V = IR",
+   steps:[
+    "找出電壓 V。",
+    "找出電阻 R。",
+    "題目要求電流 I。",
+    "整理成 I = V/R。",
+    `代入 I = ${V}/${R}。`,
+    `計算 I = ${I} A。`
+   ],
+   answer:`${I} A`
+  };
+
+ }
+
+ if(
+  q.includes("串聯") ||
+  q.includes("並聯")
+ ){
+
+  return {
+   type:"串並聯電路",
+   formula:"串聯：Req = R1 + R2；並聯：1/Req = 1/R1 + 1/R2",
+   steps:[
+    "找出電阻。",
+    "判斷哪些是串聯。",
+    "判斷哪些是並聯。",
+    "先化簡最內層。",
+    "重新畫出簡化電路。",
+    "求出最後答案。"
+   ],
+   answer:"請提供完整電路資料。"
+  };
+
+ }
+
+ return {
+  type:"基本電學",
+  formula:"可能使用歐姆定律、KCL、KVL、分壓或分流。",
+  steps:[
+   "找出電源。",
+   "找出電阻。",
+   "找出要求的電壓或電流。",
+   "判斷電路結構。",
+   "選擇解法。",
+   "計算答案。"
+  ],
+  answer:"請提供完整題目或電路圖。"
+ };
+}
+
+
+/* ==========================
+   電子學
+========================== */
+
+function electronicsSolve(q){
+
+ if(/二極體/i.test(q)){
+
+  return {
+   type:"二極體",
+   formula:"先判斷正向偏壓或反向偏壓，再選擇模型。",
+   steps:[
+    "找出二極體方向。",
+    "判斷正向或反向。",
+    "判斷是否導通。",
+    "選擇理想模型或實際模型。",
+    "列方程式。",
+    "計算。"
+   ],
+   answer:"先判斷二極體的工作狀態。"
+  };
+
+ }
+
+ if(/BJT|電晶體/i.test(q)){
+
+  return {
+   type:"BJT",
+   formula:"IC = βIB",
+   steps:[
+    "確認 B、C、E 三個端點。",
+    "判斷截止、主動或飽和區。",
+    "找出已知電流或電壓。",
+    "使用適合的 BJT 公式。",
+    "代入。",
+    "檢查工作區。"
+   ],
+   answer:"需要完整數值才能計算。"
+  };
+
+ }
+
+ return {
+  type:"電子學",
+  formula:"依元件種類與工作區選擇公式。",
+  steps:[
+   "辨認元件。",
+   "判斷工作狀態。",
+   "找已知條件。",
+   "選擇模型。",
+   "列公式。",
+   "計算。"
+  ],
+  answer:"請提供完整題目。"
+ };
+}
+
+
+/* ==========================
+   數位邏輯
+========================== */
+
+function digitalSolve(q){
+
+ if(
+  q.includes("真值表")
+ ){
+
+  return {
+   type:"真值表",
+   formula:"n 個輸入變數共有 2ⁿ 種組合。",
+   steps:[
+    "確認輸入變數數量。",
+    "建立所有 0、1 組合。",
+    "依照邏輯閘逐步計算。",
+    "得到輸出。",
+    "完成真值表。"
+   ],
+   answer:"請提供完整邏輯式或電路。"
+  };
+
+ }
+
+ return {
+  type:"布林代數",
+  formula:"互補律、吸收律、分配律、德摩根定律。",
+  steps:[
+   "寫出原始布林式。",
+   "尋找互補項。",
+   "嘗試提出共同因子。",
+   "使用布林代數定律。",
+   "一步一步化簡。",
+   "檢查結果。"
+  ],
+  answer:"請提供完整布林式。"
+ };
+}
+
+
+/* ==========================
+   程式設計
+========================== */
+
+function programmingSolve(q){
+
+ let lines=q.split("\n").filter(x=>x.trim());
+
+ let explanations=lines.map((line,i)=>{
+
+  let t=line.trim();
+
+  let meaning="一般程式敘述。";
+
+  if(/for\s*\(/.test(t))
+   meaning="這一行建立 for 迴圈，通常用來重複執行程式。";
+
+  else if(/while\s*\(/.test(t))
+   meaning="這一行建立 while 迴圈，只要條件成立就繼續執行。";
+
+  else if(/if\s*\(/.test(t))
+   meaning="這一行進行條件判斷。";
+
+  else if(/printf|console\.log/.test(t))
+   meaning="這一行將資料輸出到畫面。";
+
+  else if(/scanf|input/.test(t))
+   meaning="這一行取得使用者輸入。";
+
+  else if(/int\s+|float\s+|double\s+|char\s+/.test(t))
+   meaning="這一行宣告變數，並指定資料型態。";
+
+  else if(/return/.test(t))
+   meaning="這一行回傳函式的結果。";
+
+  else if(/=\s*/.test(t))
+   meaning="這一行進行變數指定或資料運算。";
+
+  return {
+   line:i+1,
+   code:t,
+   meaning
+  };
+
+ });
+
+ return {
+  type:"程式碼逐行分析",
+  formula:"程式執行流程：輸入 → 處理 → 輸出",
+  steps:explanations.map(x=>
+   `第 ${x.line} 行：<code>${escapeHTML(x.code)}</code><br>💡 ${x.meaning}`
+  ),
+  answer:"已完成基本逐行分析。",
+  code:q
+ };
+}
+
+
+/* ==========================
+   微處理機
+========================== */
+
+function microSolve(q){
+
+ let lines=q.split("\n").filter(x=>x.trim());
+
+ let steps=lines.map((line,i)=>{
+
+  let t=line.trim().toUpperCase();
+
+  let meaning="微處理機指令。";
+
+  if(t.startsWith("MOV"))
+   meaning="MOV：將來源資料搬移到目的暫存器。";
+
+  else if(t.startsWith("ADD"))
+   meaning="ADD：將資料相加，結果通常放在指定的累加器。";
+
+  else if(t.startsWith("SUBB"))
+   meaning="SUBB：執行帶借位的減法。";
+
+  else if(t.startsWith("INC"))
+   meaning="INC：數值加 1。";
+
+  else if(t.startsWith("DEC"))
+   meaning="DEC：數值減 1。";
+
+  else if(t.startsWith("CLR"))
+   meaning="CLR：將指定暫存器或位元清除為 0。";
+
+  else if(t.startsWith("JMP"))
+   meaning="JMP：跳躍到指定位置繼續執行。";
+
+  else if(t.startsWith("CJNE"))
+   meaning="CJNE：比較兩個資料，不相等時跳躍。";
+
+  else if(t.startsWith("DJNZ"))
+   meaning="DJNZ：減 1 後判斷是否為 0。";
+
+  return `第 ${i+1} 行：<code>${escapeHTML(t)}</code><br>💡 ${meaning}`;
+
+ });
+
+ return {
+  type:"微處理機指令分析",
+  formula:"指令 → 暫存器變化 → Flag → 最終結果",
+  steps,
+  answer:"已完成基本指令分析。",
+  code:q
+ };
+}
+
+
+/* ==========================
+   顯示結果
+========================== */
+
+function showResult(r){
+
+ let html=`
+
+<div class="answer">
+<h3>🔎 題型</h3>
+<strong>${r.type}</strong>
+</div>
+
+<div class="formula">
+<h3>📐 方法／公式</h3>
+<div>${r.formula}</div>
+</div>
+
+<h3>📝 解題步驟</h3>
+`;
+
+ r.steps.forEach((s,i)=>{
+
+  html+=`
+  <div class="step">
+  <b>第 ${i+1} 步</b><br>
+  ${s}
+  </div>
+  `;
+
+ });
+
+ html+=`
+
+<div class="answer">
+<h3>✅ 結果</h3>
+${r.answer}
+</div>
+`;
+
+ if(r.extra){
+
+  html+=`
+  <div class="dictionary">
+  <b>🔍 題目轉換</b><br><br>
+  ${escapeHTML(r.extra)}
+  </div>
+  `;
+
+ }
+
+ if(r.code){
+
+  html+=`
+  <h3>💻 原始程式碼</h3>
+  <div class="code">${escapeHTML(r.code)}</div>
+  `;
+
+ }
+
+ document.getElementById("result").innerHTML=html;
+
+}
+
+
+/* ==========================
+   提示
+========================== */
+
+function hintStart(){
+
+ let q=document.getElementById("question").value.trim();
+
+ if(!q){
+  alert("請先輸入題目！");
+  return;
+ }
+
+ hintIndex=0;
+
+ currentHints=[
+  "① 先不要急著算，找出題目真正要求的是什麼。",
+  "② 把題目中的已知資料全部列出來。",
+  "③ 判斷這是哪一個單元。",
+  "④ 想想這個單元最常使用的公式或方法。",
+  "⑤ 最後才開始代入計算。"
+ ];
+
+ showHint();
+
+}
+
+
+function showHint(){
+
+ if(hintIndex>=currentHints.length){
+
+  document.getElementById("result").innerHTML=`
+  <div class="answer">
+  <h3>🎯 提示結束</h3>
+  現在可以按「開始解題」查看完整解析。
+  </div>
+  `;
+
+  return;
+ }
+
+ document.getElementById("result").innerHTML=`
+ <div class="hint">
+ <h3>💡 提示</h3>
+ ${currentHints[hintIndex]}
+ <br><br>
+ <button class="btn orange" onclick="nextHint()">
+ 下一個提示 →
+ </button>
+ </div>
+ `;
+
+}
+
+
+function nextHint(){
+
+ hintIndex++;
+
+ showHint();
+
+}
+
+
+/* ==========================
+   選擇電路解法
+========================== */
+
+function chooseMethod(button,m){
+
+ method=m;
+
+ document.querySelectorAll(".method")
+ .forEach(x=>x.classList.remove("active"));
+
+ button.classList.add("active");
+
+ let names={
+  node:"節點電壓法",
+  mesh:"迴路電流法",
+  kcl:"KCL",
+  kvl:"KVL",
+  thevenin:"戴維寧定理",
+  norton:"諾頓定理",
+  series:"串並聯化簡",
+  auto:"自動選擇最適合方法"
+ };
+
+ document.getElementById("result").innerHTML=`
+ <div class="formula">
+ <h3>⚡ 已選擇解法</h3>
+ ${names[m]}
+ <br><br>
+ 重新按「開始解題」，系統會按照這個方向產生解析。
+ </div>
+ `;
+
+}
+
+
+/* ==========================
+   收藏
+========================== */
+
+function saveQuestion(){
+
+ if(!currentResult){
+
+  alert("請先解題！");
+  return;
+
+ }
+
+ let data=JSON.parse(
+  localStorage.getItem("studyBank") || "[]"
+ );
+
+ data.unshift(currentResult);
+
+ localStorage.setItem(
+  "studyBank",
+  JSON.stringify(data)
+ );
+
+ loadBank();
+
+ alert("⭐ 已加入題庫！");
+}
+
+
+function loadBank(){
+
+ let data=JSON.parse(
+  localStorage.getItem("studyBank") || "[]"
+ );
+
+ let box=document.getElementById("bank");
+
+ if(!data.length){
+
+  box.innerHTML=
+  `<p class="small">目前沒有收藏題目。</p>`;
+
+  return;
+ }
+
+ box.innerHTML=data.map((x,i)=>`
+
+ <div class="question">
+
+ <span class="badge">
+ ${subjectName(x.subject)}
+ </span>
+
+ <p>${escapeHTML(x.question)}</p>
+
+ <button class="btn gray"
+ onclick="openQuestion(${i})">
+ 📖 複習
+ </button>
+
+ <button class="btn red"
+ onclick="deleteQuestion(${i})">
+ 🗑️
+ </button>
+
+ </div>
+
+ `).join("");
+
+}
+
+
+function openQuestion(i){
+
+ let data=JSON.parse(
+  localStorage.getItem("studyBank") || "[]"
+ );
+
+ let x=data[i];
+
+ document.getElementById("question").value=x.question;
+
+ subject=x.subject;
+
+ showResult(x.result);
+
+ window.scrollTo({
+  top:0,
+  behavior:"smooth"
+ });
+
+}
+
+
+function deleteQuestion(i){
+
+ let data=JSON.parse(
+  localStorage.getItem("studyBank") || "[]"
+ );
+
+ data.splice(i,1);
+
+ localStorage.setItem(
+  "studyBank",
+  JSON.stringify(data)
+ );
+
+ loadBank();
+
+}
+
+
+function subjectName(s){
+
+ let names={
+  math:"🧮 數學",
+  chinese:"📖 國文",
+  english:"🇺🇸 英文",
+  electric:"⚡ 基本電學",
+  electronics:"🔌 電子學",
+  digital:"💻 數位邏輯",
+  programming:"👨‍💻 程式設計",
+  micro:"🤖 微處理機"
+ };
+
+ return names[s] || s;
+}
+
+
+/* ==========================
+   類似題
+========================== */
+
+function generatePractice(){
+
+ let q;
+
+ if(subject==="math"){
+
+  q="24V電源接8Ω電阻，求電流。";
+
+ }
+
+ else if(subject==="electric"){
+
+  q="12V電源接4Ω電阻，求電流。";
+
+ }
+
+ else if(subject==="english"){
+
+  q="He ___ to school every day. A.go B.goes C.going D.went";
+
+ }
+
+ else if(subject==="chinese"){
+
+  q="請說明「先天下之憂而憂」的意思。";
+
+ }
+
+ else if(subject==="programming"){
+
+  q=`for(int i=0;i<5;i++){
+ printf("%d",i);
+}`;
+
+ }
+
+ else if(subject==="micro"){
+
+  q=`MOV A,#25H
+MOV R0,A
+ADD A,R0`;
+
+ }
+
+ else if(subject==="digital"){
+
+  q="化簡：AB + A'B";
+
+ }
+
+ else{
+
+  q="請分析一個二極體基本電路。";
+
+ }
+
+ document.getElementById("practice").innerHTML=`
+
+ <div class="formula">
+
+ <h3>🎯 練習題</h3>
+
+ <p style="font-size:18px">
+ ${escapeHTML(q)}
+ </p>
+
+ <button class="btn primary"
+ onclick="usePractice('${encodeURIComponent(q)}')">
+ ✏️ 開始作答
+ </button>
+
+ </div>
+
+ `;
+
+}
+
+
+function usePractice(q){
+
+ q=decodeURIComponent(q);
+
+ document.getElementById("question").value=q;
+
+ window.scrollTo({
+  top:0,
+  behavior:"smooth"
+ });
+
+}
+
+
+/* ==========================
+   英文單字
+========================== */
+
+
+
+
+
+
+function saveWord(word){
+
+ let words=JSON.parse(
+  localStorage.getItem("wordBank") || "[]"
+ );
+
+ if(!words.includes(word))
+  words.push(word);
+
+ localStorage.setItem(
+  "wordBank",
+  JSON.stringify(words)
+ );
+
+ loadWords();
+
+}
+
+
+function loadWords(){
+
+ let words=JSON.parse(
+  localStorage.getItem("wordBank") || "[]"
+ );
+
+ document.getElementById("wordBank").innerHTML=
+ words.length
+ ?
+ `<div class="dictionary">
+ <b>⭐ 我的單字</b><br><br>
+ ${words.map(w=>`• ${escapeHTML(w)}`).join("<br>")}
+ </div>`
+ :
+ "";
+
+}
+
+
+/* ==========================
+   拍照
+========================== */
+
+document.getElementById("photo")
+.addEventListener("change",function(){
+
+ let file=this.files[0];
+
+ if(!file)return;
+
+ let reader=new FileReader();
+
+ reader.onload=function(e){
+
+  let img=document.getElementById("preview");
+
+  img.src=e.target.result;
+
+  img.style.display="block";
+
+ };
+
+ reader.readAsDataURL(file);
+
+});
+
+
+function readPhoto(){
+
+ document.getElementById("photoStatus").innerHTML=`
+
+ <div class="hint">
+
+ 📷 已取得照片。
+
+ <br><br>
+
+ 這個離線版本先完成照片上傳與預覽。
+
+ <br><br>
+
+ 下一階段接 OCR / AI 後，就可以：
+ <br>
+ • 自動讀取題目
+ <br>
+ • 辨識國文
+ <br>
+ • 辨識英文
+ <br>
+ • 辨識數學
+ <br>
+ • 辨識電路
+ <br>
+ • 辨識程式碼
+
+ </div>
+
+ `;
+
+}
+
+
+/* ==========================
+   安全文字
+========================== */
+// 安全文字
+/* ======================== */
+
